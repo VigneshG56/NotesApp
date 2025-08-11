@@ -1,20 +1,68 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 
-export default function App() {
+import WelcomeScreen from './screens/WelcomeScreen';
+import NotesListScreen from './screens/NotesListScreen';
+import AddNoteScreen from './screens/AddNoteScreen';
+import NoteDetailScreen from './screens/NoteDetailScreen';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function NotesStack() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Stack.Navigator>
+      <Stack.Screen 
+        name="NotesList" 
+        component={NotesListScreen} 
+        options={{ title: 'Your Notes' }} 
+      />
+      <Stack.Screen 
+        name="AddNote" 
+        component={AddNoteScreen} 
+        options={{ title: 'Add / Edit Note' }} 
+      />
+      <Stack.Screen 
+        name="NoteDetail" 
+        component={NoteDetailScreen} 
+        options={{ title: 'Note Details' }} 
+      />
+    </Stack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          tabBarIcon: ({ color, size }) => {
+            let iconName;
+            if (route.name === 'Welcome') {
+              iconName = 'home';
+            } else if (route.name === 'Notes') {
+              iconName = 'list';
+            }
+            return <Ionicons name={iconName} size={size} color={color} />;
+          },
+          tabBarActiveTintColor: '#007bff',
+          tabBarInactiveTintColor: 'gray',
+        })}
+      >
+        <Tab.Screen 
+          name="Welcome" 
+          component={WelcomeScreen} 
+          options={{ headerShown: false }}
+        />
+        <Tab.Screen 
+          name="Notes" 
+          component={NotesStack} 
+          options={{ headerShown: false }}
+        />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+}
